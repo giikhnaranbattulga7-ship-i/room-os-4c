@@ -4,6 +4,8 @@
 
 ISMD Hackathon 2026 (СЭЗИС) төсөл.
 
+[Танилцуулга](docs/Room_OS_Pitch.pptx)
+
 ## Боломжууд
 - **Live агент** (`public/agent.js`, Node 18+, нэмэлт сангүй): 5 сек тутам CPU/RAM/диск/интернэт/хоосон хугацаа, Node/npm/Git/EAS/Python/VS Code/Java/Android Studio хувилбарыг илгээнэ.
 - **Дижитал ихэр** `/room/4C`: 25 суудал, Supabase Realtime-аар шууд өнгө солигдоно.
