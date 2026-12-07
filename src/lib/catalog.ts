@@ -13,7 +13,7 @@ export const ACTIONS: Record<string, { label: string; desc: string; power?: bool
   install_eas: { label: "Expo EAS CLI суулгах", desc: "npm i -g eas-cli" },
   clean_cache: { label: "Дискийн кэш цэвэрлэх", desc: "npm cache clean --force" },
   sleep: { label: "Унтраах (sleep)", desc: "Ашиглагдаагүй компьютерийг sleep горимд оруулна", power: true },
-  wake: { label: "Сэрээх", desc: "Демо горимд компьютерийг асаана", power: true },
+  wake: { label: "Сэрээх", desc: "Компьютерийг асаалттай гэж тэмдэглэнэ", power: true },
 };
 export const TOOL_FIX: Record<string, string> = { node: "install_node", npm: "install_node", eas: "install_eas" };
 
