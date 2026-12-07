@@ -19,7 +19,7 @@ export default function Home() {
         <h1 className="mx-auto max-w-4xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
           Хичээл эхлэхээс өмнө 4C-ийн компьютер бүр <span className="bg-gradient-to-r from-emerald-300 via-cyan-300 to-violet-300 bg-clip-text text-transparent">бэлэн эсэхийг AI 10 секундэд</span> шалгаад, эвдэрсэнийг нь өөрөө засна.
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-base text-white/55 sm:text-lg">Компьютер бүр дээрх жижиг агент төлөвөө 5 секунд тутам илгээнэ. Багш «SWM231-д бэлэн үү?» гэж асуухад AI 25 компьютерийг шалгаж, дутуу зүйлийг нэг товчоор засна.</p>
+        <p className="mx-auto mt-6 max-w-2xl text-base text-white/55 sm:text-lg">Компьютер бүр дээрх жижиг агент төлөвөө 5 секунд тутам илгээнэ. Багш «SWM231-д бэлэн үү?» гэж асуухад AI холбогдсон компьютер бүрийг шалгаж, дутуу зүйлийг нэг товчоор засна.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/room/4C" className="group flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3.5 font-semibold text-black shadow-xl shadow-emerald-500/20">4C-ийн дижитал ихрийг нээх<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
           <Link href="/report" className="flex items-center gap-2 rounded-2xl border border-white/15 px-6 py-3.5 font-semibold text-white/85 hover:bg-white/5"><Camera className="h-4 w-4" />Асуудал мэдээлэх</Link>

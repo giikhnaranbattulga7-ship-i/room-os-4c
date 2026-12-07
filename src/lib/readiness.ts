@@ -1,5 +1,6 @@
 import type { PC, PcProblem, PcResult, Readiness, Requirements } from "./types";
 import { TOOL_FIX, TOOL_LABELS } from "./catalog";
+import { isLive } from "./presence";
 
 export function cmpVer(a: string, b: string) {
   const pa = a.replace(/^v/, "").split(/[.\-]/).map((x) => parseInt(x) || 0);
@@ -7,7 +8,6 @@ export function cmpVer(a: string, b: string) {
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
   return 0;
 }
-export const isLive = (pc: PC) => pc.online && !!pc.last_seen && Date.now() - new Date(pc.last_seen).getTime() < 25000;
 
 export function evaluate(pcs: PC[], req: Requirements, ai: boolean, ms: number): Readiness {
   const results: PcResult[] = pcs.map((pc) => {
@@ -38,6 +38,8 @@ export function evaluate(pcs: PC[], req: Requirements, ai: boolean, ms: number):
   const top: Record<string, number> = {};
   results.forEach((r) => r.problems.forEach((p) => { const k = p.kind || p.text; top[k] = (top[k] || 0) + 1; }));
   const topList = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(", ");
-  const summary = `${counts.total} компьютерээс ${counts.ready} нь бэлэн (${score}%). ${counts.fixable} компьютерийг автоматаар засах боломжтой, ${counts.blocked} нь гараар засвар шаардлагатай, ${counts.offline} нь холболтгүй.` + (topList ? ` Гол асуудал: ${topList}.` : "");
+  const summary = counts.total === 0
+    ? "Одоогоор холбогдсон компьютер алга."
+    : `${counts.total} компьютерээс ${counts.ready} нь бэлэн (${score}%). ${counts.fixable} компьютерийг автоматаар засах боломжтой, ${counts.blocked} нь гараар засвар шаардлагатай, ${counts.offline} нь холболтгүй.` + (topList ? ` Гол асуудал: ${topList}.` : "");
   return { requirements: req, results, score, counts, summary, ai, ms };
 }

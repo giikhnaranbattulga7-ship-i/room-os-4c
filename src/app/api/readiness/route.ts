@@ -1,8 +1,9 @@
-import { select, write } from "@/lib/db";
+import { select } from "@/lib/db";
 import { j } from "@/lib/auth";
 import { geminiJSON } from "@/lib/gemini";
 import { PRESETS, TOOL_KEYS } from "@/lib/catalog";
 import { evaluate } from "@/lib/readiness";
+import { isFresh } from "@/lib/presence";
 import type { PC, Requirements } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -56,8 +57,7 @@ export async function POST(req: Request) {
     }
   }
   if (!reqs) return j({ error: "query эсвэл preset шаардлагатай" }, 400);
-  await write("demo.tick", { room_id: room }).catch(() => {});
-  const pcs = await select<PC[]>(`pcs?room_id=eq.${room}&order=seat.asc`);
+  const pcs = (await select<PC[]>(`pcs?room_id=eq.${room}&is_demo=eq.false&order=seat.asc`)).filter((p) => isFresh(p));
   const res = evaluate(pcs, reqs, ai, Date.now() - t0);
   return j({ ...res, model });
 }

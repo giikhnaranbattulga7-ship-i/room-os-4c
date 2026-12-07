@@ -17,3 +17,15 @@ export async function write<T = unknown>(op: string, payload: Record<string, unk
   if (!r.ok) throw new Error(`write ${op}: ${r.status} ${await r.text()}`);
   return r.json();
 }
+export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const r = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
+    method: "POST", cache: "no-store",
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (!r.ok) {
+    await r.arrayBuffer().catch(() => null);
+    throw new Error(`rpc ${fn}: ${r.status}`);
+  }
+  return r.json();
+}
