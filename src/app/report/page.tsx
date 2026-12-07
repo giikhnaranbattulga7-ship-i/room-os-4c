@@ -27,25 +27,25 @@ export default function Report() {
     } catch (e) { setErr(String(e)); } finally { setBusy(false); }
   };
   return (
-    <div className="grid-bg min-h-screen px-4 pb-10 pt-5">
+    <div className="grid-bg min-h-dvh px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div className="mx-auto max-w-md">
         <div className="mb-5 flex items-center gap-2"><div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 text-black"><Radio className="h-4 w-4" /></div><div className="leading-tight"><div className="font-semibold">Room OS</div><div className="text-[11px] text-white/45">4C · Асуудал мэдээлэх</div></div></div>
         {!res ? (<>
-          <h1 className="text-2xl font-semibold tracking-tight">Юу эвдэрсэн бэ?</h1>
-          <p className="mt-1 text-sm text-white/50">Зураг аваад илгээхэд AI өөрөө ангилж, хариуцагчид нь хүргэнэ.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Юу эвдэрсэн бэ?</h1>
+          <p className="mt-2 text-base text-white/60">Зураг аваад илгээхэд AI өөрөө ангилж, хариуцагчид нь хүргэнэ. Интернэт удаан байвал хэдэн секунд хүлээнэ үү.</p>
           <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
           <input ref={gal} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
           {photo ? (
             <div className="relative mt-5 overflow-hidden rounded-3xl border border-white/10"><img src={photo} alt="" className="max-h-80 w-full object-cover" /><button onClick={() => setPhoto(null)} className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs">Солих</button></div>
           ) : (
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <button onClick={() => cam.current?.click()} className="glass flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl text-sm font-semibold"><Camera className="h-8 w-8 text-cyan-300" />Зураг авах</button>
-              <button onClick={() => gal.current?.click()} className="glass flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl text-sm font-semibold"><ImagePlus className="h-8 w-8 text-violet-300" />Зураг сонгох</button>
+              <button onClick={() => cam.current?.click()} className="glass flex min-h-36 aspect-square flex-col items-center justify-center gap-2 rounded-3xl text-base font-semibold active:scale-[0.98]"><Camera className="h-8 w-8 text-cyan-300" />Зураг авах</button>
+              <button onClick={() => gal.current?.click()} className="glass flex min-h-36 aspect-square flex-col items-center justify-center gap-2 rounded-3xl text-base font-semibold active:scale-[0.98]"><ImagePlus className="h-8 w-8 text-violet-300" />Зураг сонгох</button>
             </div>)}
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Нэмэлт тайлбар (заавал биш): проектор анивчаад унтарч байна…" className="glass mt-4 w-full rounded-2xl p-3 text-sm outline-none placeholder:text-white/30" />
           <label className="mt-3 flex items-center gap-3 text-sm text-white/60">Компьютерийн дугаар<input value={pc} onChange={(e) => setPc(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" placeholder="ж: 12" className="glass w-24 rounded-xl px-3 py-2 text-white outline-none" /><span className="text-xs text-white/35">(заавал биш)</span></label>
           {err && <p className="mt-3 text-sm text-red-300">{err}</p>}
-          <button disabled={busy || (!photo && !text.trim())} onClick={send} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 py-4 font-semibold text-black disabled:opacity-40">
+          <button disabled={busy || (!photo && !text.trim())} onClick={send} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 py-4 text-lg font-semibold text-black disabled:opacity-40 sticky bottom-4 shadow-xl shadow-emerald-500/20">
             {busy ? <><Loader2 className="h-5 w-5 animate-spin" />AI шинжилж байна…</> : <><Send className="h-5 w-5" />Илгээх</>}</button>
         </>) : (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>

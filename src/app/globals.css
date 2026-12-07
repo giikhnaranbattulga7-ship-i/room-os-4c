@@ -4,8 +4,9 @@
   --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 :root { color-scheme: dark; }
-html, body { background: #05070d; color: #e6e9f2; }
-body { -webkit-font-smoothing: antialiased; }
+html, body { background: #05070d; color: #f3f6ff; }
+body { -webkit-font-smoothing: antialiased; font-size: 16px; }
+@media (min-width: 1280px) { body { font-size: 17px; } }
 .glass { background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(16px); }
 .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0); background-size: 28px 28px; }
 .glow-g { box-shadow: 0 0 0 1px rgba(52,211,153,.35), 0 0 24px -4px rgba(52,211,153,.45); }
@@ -16,3 +17,5 @@ body { -webkit-font-smoothing: antialiased; }
 .live-dot { position: relative } .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: pulse-ring 1.6s ease-out infinite }
 @keyframes scan { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
 .scanline { animation: scan 1.4s linear infinite }
+
+.kpi-num { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }

@@ -22,11 +22,18 @@ export default function Dashboard({ roomId }: { roomId: string }) {
   const [sel, setSel] = useState<string | null>(null);
   const [rd, setRd] = useState<Readiness | null>(null);
   const [rt, setRt] = useState<"connecting" | "live" | "off">("connecting");
+  const [boot, setBoot] = useState(true);
+  const [loadErr, setLoadErr] = useState("");
   const now = useClock();
 
   const load = useCallback(async () => {
-    const r = await fetch(`/api/state?room=${roomId}`, { cache: "no-store" });
-    if (r.ok) setS(await r.json());
+    try {
+      const r = await fetch(`/api/state?room=${roomId}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      setS(await r.json()); setLoadErr("");
+    } catch {
+      setLoadErr("Самбарын өгөгдөл ачааллахад алдаа гарлаа. Сүлжээг шалгаад автоматаар дахин оролдож байна…");
+    } finally { setBoot(false); }
   }, [roomId]);
 
   useEffect(() => {
@@ -83,11 +90,13 @@ export default function Dashboard({ roomId }: { roomId: string }) {
               : <div className="text-white/45">Одоо хичээлгүй</div>}
             {next && <div className="text-white/45">Дараагийн: <b className="text-white/80">{next.course_code}</b> {next.start_time}</div>}
           </div>
-          <div className="font-mono text-2xl tabular-nums tracking-tight text-white/90">{today.toTimeString().slice(0, 8)}</div>
+          <div className="font-mono text-3xl tabular-nums tracking-tight text-white sm:text-4xl">{today.toTimeString().slice(0, 8)}</div>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1600px] space-y-5 px-5 py-5">
+        {loadErr && <div className="rounded-2xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-100">{loadErr}</div>}
+        {boot && !s.pcs.length && <div className="glass rounded-2xl px-4 py-8 text-center text-white/60"><Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-cyan-300" />Самбарыг ачааллаж байна…</div>}
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Kpi icon={<Activity className="h-4 w-4" />} label="Онлайн" value={`${live.length}/${pcs.length}`} sub={`${realAgents.filter((p) => isLive(p, now)).length} бодит агент · ${pcs.length - realAgents.length} демо`} tone="g" />
           <Kpi icon={<Sparkles className="h-4 w-4" />} label="Бэлэн байдал" value={rd ? `${rd.score}%` : "—"} sub={rd ? rd.requirements.course || rd.requirements.title : "AI шалгалт хийгээгүй"} tone={rd ? (rd.score >= 80 ? "g" : rd.score >= 50 ? "a" : "r") : "n"} />
@@ -120,7 +129,7 @@ function Kpi({ icon, label, value, sub, tone }: { icon: React.ReactNode; label: 
   return (
     <div className="glass rounded-2xl p-4">
       <div className="flex items-center gap-2 text-xs text-white/50"><span className={c}>{icon}</span>{label}</div>
-      <motion.div key={value} initial={{ opacity: 0.4, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-1 text-3xl font-semibold tabular-nums tracking-tight", c)}>{value}</motion.div>
+      <motion.div key={value} initial={{ opacity: 0.4, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-1 text-4xl font-semibold tabular-nums tracking-tight xl:text-5xl", c)}>{value}</motion.div>
       <div className="mt-0.5 truncate text-xs text-white/40">{sub}</div>
     </div>
   );
@@ -150,7 +159,7 @@ function SeatMap({ pcs, now, rdMap, commands, onSelect, selected, rd }: { pcs: P
   return (
     <div className="glass relative rounded-3xl p-5">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div><h2 className="text-lg font-semibold tracking-tight">4C · Дижитал ихэр</h2><p className="text-xs text-white/45">Компьютер бүр 5 секунд тутам өөрийн төлөвөө илгээнэ</p></div>
+        <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">4C · Дижитал ихэр</h2><p className="text-sm text-white/55">Компьютер бүр 5 секунд тутам өөрийн төлөвөө илгээнэ</p></div>
         <div className="ml-auto flex flex-wrap gap-3 text-[11px] text-white/55">
           <Legend c="bg-emerald-400" t="Хэвийн" /><Legend c="bg-amber-400" t="Анхааруулга" /><Legend c="bg-red-400" t="Эвдэрсэн" /><Legend c="bg-indigo-400" t="Sleep" /><Legend c="bg-white/25" t="Холболтгүй" />
           <span className="flex items-center gap-1.5"><span className="rounded bg-cyan-400/15 px-1 text-[9px] font-bold text-cyan-300">LIVE</span>бодит агент</span>
@@ -184,11 +193,11 @@ function Tile({ pc, now, r, busy, onClick, active }: { pc: PC; now: number; r?: 
       {busy && <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="scanline h-1/2 w-full bg-gradient-to-b from-transparent via-cyan-300/20 to-transparent" /></div>}
       <div className="flex items-center gap-1.5">
         <span className={cn("h-2 w-2 rounded-full", dot, tone === "g" && "live-dot text-emerald-400")} />
-        <span className="font-mono text-xs font-semibold text-white/85">{pc.label}</span>
+        <span className="font-mono text-sm font-semibold text-white">{pc.label}</span>
         {live && <span className="ml-auto rounded bg-cyan-400/15 px-1 text-[9px] font-bold text-cyan-300">LIVE</span>}
       </div>
       <div className="mt-1 flex justify-center"><Monitor className={cn("h-7 w-7 sm:h-9 sm:w-9", tone === "off" ? "text-white/20" : tone === "r" ? "text-red-300/80" : tone === "sleep" ? "text-indigo-300/70" : "text-white/55")} strokeWidth={1.3} /></div>
-      <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between font-mono text-[10px] text-white/45">
+      <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between font-mono text-[11px] text-white/70">
         {tone === "off" || tone === "r" ? <span>{pc.status === "broken" ? "эвдэрсэн" : "offline"}</span> : tone === "sleep" ? <span>sleep</span> : <><span>CPU {Math.round(pc.cpu_pct || 0)}%</span><span>{Math.round(pc.disk_free_gb || 0)}GB</span></>}
       </div>
       <div className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 hidden w-56 -translate-x-1/2 rounded-xl border border-white/10 bg-[#0b0f1a]/95 p-2.5 text-[11px] shadow-2xl group-hover:block">
@@ -258,11 +267,11 @@ function AiPanel({ roomId, rd, setRd, commands }: { roomId: string; rd: Readines
                 {rd.requirements.min_disk_free_gb ? <span className="rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/70">диск ≥{rd.requirements.min_disk_free_gb}GB</span> : null}
                 {rd.requirements.min_ram_gb ? <span className="rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/70">RAM ≥{rd.requirements.min_ram_gb}GB</span> : null}
               </div>
-              <div className="mt-1 text-[10px] text-white/35">{rd.ai ? "AI задлан шинжилсэн" : "Бэлэн профайл"} · {(rd.ms / 1000).toFixed(1)} сек</div>
+              <div className="mt-1 text-[10px] text-white/35">{rd.ai ? `Gemini задлан шинжилсэн${rd.model ? " · " + rd.model : ""}` : (rd.model ? rd.model : "Бэлэн профайл")} · {(rd.ms / 1000).toFixed(1)} сек</div>
             </div>
           </div>
           <div className="grid grid-cols-4 gap-2 text-center">
-            {([["ready", "Бэлэн", "text-emerald-300"], ["fixable", "Засагдана", "text-amber-300"], ["blocked", "Гар засвар", "text-red-300"], ["offline", "Offline", "text-white/50"]] as const).map(([k, t, c]) => (
+            {([["ready", "Бэлэн", "text-emerald-300"], ["fixable", "Засагдана", "text-amber-300"], ["blocked", "Гар засвар", "text-red-300"], ["offline", "Холболтгүй", "text-white/50"]] as const).map(([k, t, c]) => (
               <div key={k} className="rounded-xl bg-white/[0.03] py-2"><div className={cn("text-xl font-semibold tabular-nums", c)}>{rd.counts[k]}</div><div className="text-[10px] text-white/45">{t}</div></div>))}
           </div>
           <p className="text-sm leading-relaxed text-white/75">{rd.summary}</p>
@@ -306,8 +315,8 @@ function Energy({ idle }: { idle: PC[] }) {
   };
   return (
     <div className="glass rounded-3xl p-5">
-      <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300" /><h3 className="font-semibold">Эрчим хүчний хэмнэлт</h3><span className="ml-auto text-[10px] text-white/35">тооцоолол (estimate)</span></div>
-      <div className="mt-3 flex items-end gap-3"><div className="font-mono text-4xl font-semibold tabular-nums text-amber-300">{acc.toFixed(1)}₮</div><div className="pb-1 text-xs text-white/45">энэ хуудсыг нээснээс хойш дэмий зарцуулсан</div></div>
+      <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300" /><h3 className="font-semibold">Эрчим хүчний хэмнэлт</h3><span className="ml-auto text-[10px] text-white/40">тооцоолсон дүн</span></div>
+      <div className="mt-3 flex items-end gap-3"><div className="font-mono text-4xl font-semibold tabular-nums text-amber-300">{acc.toFixed(1)}₮</div><div className="pb-1 text-xs text-white/45">энэ хуудсыг нээснээс хойш дэмий зарцуулсан (тооцоолсон дүн)</div></div>
       <div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
         <div className="rounded-xl bg-white/[0.03] py-2"><div className="text-lg font-semibold">{idle.length}</div><div className="text-white/45">хоосон асаалттай</div></div>
         <div className="rounded-xl bg-white/[0.03] py-2"><div className="text-lg font-semibold">{fmt(perHour)}₮</div><div className="text-white/45">цагт</div></div>
@@ -349,6 +358,7 @@ function Tickets({ issues, onChange }: { issues: Issue[]; onChange: (i: Issue) =
             <div key={st} className="rounded-2xl bg-black/20 p-2.5">
               <div className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold text-white/70"><span className={cn("h-2 w-2 rounded-full", c)} />{t}<span className="ml-auto text-white/35">{list.length}</span></div>
               <div className="scroll-thin max-h-[440px] space-y-2 overflow-auto pr-0.5">
+                {list.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-3 py-6 text-center text-xs text-white/35">Тасалбар алга</div>}
                 <AnimatePresence initial={false}>
                   {list.map((i) => (
                     <motion.div key={i.id} layout initial={{ opacity: 0, scale: 0.95, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-xl border border-white/8 bg-white/[0.04] p-2.5">

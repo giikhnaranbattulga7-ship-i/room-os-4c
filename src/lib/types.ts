@@ -28,5 +28,5 @@ export type PcResult = { pc_id: string; label: string; state: "ready" | "fixable
 export type Readiness = {
   requirements: Requirements; results: PcResult[]; score: number;
   counts: { ready: number; fixable: number; blocked: number; offline: number; total: number };
-  summary: string; ai: boolean; ms: number;
+  summary: string; ai: boolean; ms: number; model?: string;
 };

@@ -1,17 +1,30 @@
 import "server-only";
+import { write } from "@/lib/db";
 import { getVercelOidcToken } from "@vercel/oidc";
+
+let memKey: string | null = null;
+async function resolveKey(): Promise<string> {
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  if (memKey) return memKey;
+  try {
+    const r = await write<{ v?: string }>("cfg.get", { k: "gemini_api_key" });
+    if (r?.v) memKey = r.v;
+  } catch { /* no key yet */ }
+  return memKey || "";
+}
+
 const MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3-flash-preview,gemini-3.1-flash-lite").split(",");
 const GW_MODELS = (process.env.GATEWAY_MODEL || "google/gemini-3.5-flash,google/gemini-3-flash,google/gemini-2.5-flash").split(",");
 type Part = { text?: string; inline_data?: { mime_type: string; data: string } };
 
-async function viaGoogle<T>(parts: Part[], schema: object, system: string | undefined, timeoutMs: number) {
+async function viaGoogle<T>(parts: Part[], schema: object, system: string | undefined, timeoutMs: number, key: string) {
   let last: unknown;
   for (const model of MODELS) {
     try {
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeoutMs);
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST", signal: ctrl.signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
           contents: [{ role: "user", parts }],
@@ -72,8 +85,11 @@ function toJsonSchema(s: any): any { // eslint-disable-line @typescript-eslint/n
 }
 
 export async function geminiJSON<T>(parts: Part[], schema: object, system?: string, timeoutMs = 25000): Promise<{ data: T; model: string }> {
-  if (process.env.GEMINI_API_KEY) {
-    try { return await viaGoogle<T>(parts, schema, system, timeoutMs); } catch (e) { console.error("google failed, trying gateway", e); }
+  const key = await resolveKey();
+  if (key) {
+    try { return await viaGoogle<T>(parts, schema, system, timeoutMs, key); } catch (e) { console.error("google failed, trying gateway", (e as Error).message?.slice(0, 180)); }
   }
   return viaGateway<T>(parts, schema, system, timeoutMs);
 }
+export async function hasGeminiKey() { return !!(await resolveKey()); }
+
