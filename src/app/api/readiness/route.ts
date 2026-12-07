@@ -46,8 +46,7 @@ export async function POST(req: Request) {
   else if (typeof b.query === "string" && b.query.trim()) {
     const q = b.query.trim().slice(0, 500);
     const preset = Object.keys(PRESETS).find((k) => q.toUpperCase().includes(k));
-    if (!process.env.GEMINI_API_KEY) reqs = localParse(q, preset);
-    else try {
+    try {
       const r = await geminiJSON<Requirements>([{ text: `Багшийн хүсэлт: "${q}"${preset ? `\nЭнэ хичээлийн стандарт шаардлага: ${JSON.stringify(PRESETS[preset])}` : ""}` }], schema, SYS, 12000);
       reqs = r.data; ai = true; model = r.model;
       reqs.tools = (reqs.tools || []).filter((t) => TOOL_KEYS.includes(t.key));
