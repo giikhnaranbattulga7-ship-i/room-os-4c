@@ -31,7 +31,10 @@ export async function POST(req: Request) {
   try { const r = await geminiJSON<Record<string, unknown>>(parts, schema, SYS, 30000); ai = r.data; model = r.model; }
   catch (e) {
     console.error("gemini triage", e);
-    ai = { category: "бусад", severity: "дунд", title: text.slice(0, 60) || "Шинэ асуудал", summary: text, suggested_fix: "Лабын инженер шалгана.", responsible: "Лабын инженер", confidence: 0, objects: [] };
+    const t = text.toLowerCase();
+    const K: [string, RegExp, string, string][] = [["проектор", /проектор|projector|дэлгэц|hdmi/, "Техникийн ажилтан", "өндөр"], ["интернэт", /интернэт|wifi|wi-fi|сүлжээ|internet/, "Сүлжээний админ", "өндөр"], ["цахилгаан", /цахилгаан|розетк|утас|залгуур/, "Цахилгаанчин", "өндөр"], ["компьютер", /компьютер|pc|монитор|гар |хулгана/, "Лабын инженер", "дунд"], ["температур", /халуун|хүйтэн|агаар/, "Аж ахуйн алба", "дунд"], ["суудал", /сандал|ширээ|суудал/, "Аж ахуйн алба", "бага"], ["цэвэрлэгээ", /бохир|хог|цэвэр/, "Үйлчлэгч", "бага"]];
+    const hit = K.find(([, re]) => re.test(t));
+    ai = { category: hit?.[0] || "бусад", severity: hit?.[3] || "дунд", title: text.slice(0, 60) || "Зурагтай шинэ асуудал", summary: text, suggested_fix: "Хариуцагч газар дээр нь шалгана.", responsible: hit?.[2] || "Лабын инженер", confidence: 0, objects: [] };
   }
   const issue = await write("issue.create", {
     room_id: "4C", pc_id: b.pc_id || "", category: ai.category, severity: ai.severity, title: ai.title, summary: ai.summary,

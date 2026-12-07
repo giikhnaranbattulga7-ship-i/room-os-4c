@@ -32,6 +32,7 @@ export default function AgentPage() {
             <code className="block break-all font-mono text-[13px] text-emerald-200">{x.c}</code></div>))}
         </div>
         <a href="/agent.js" download className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm"><Download className="h-4 w-4" />agent.js татах</a>
+        {token && <button onClick={async () => { if (!confirm("Демо өгөгдлийг анхны байдалд нь буцаах уу?")) return; const r = await fetch("/api/admin/reset", { method: "POST", headers: { "x-admin-pin": localStorage.getItem("roomos_pin") || "" } }); alert(r.ok ? "Демо шинэчлэгдлээ" : "Алдаа"); }} className="ml-3 mt-4 inline-flex items-center gap-2 rounded-xl border border-red-300/30 px-4 py-2 text-sm text-red-200">Демо reset</button>}
         <div className="glass mt-8 rounded-2xl p-5 text-sm text-white/65">
           <div className="mb-2 flex items-center gap-2 font-semibold text-white"><ShieldCheck className="h-4 w-4 text-emerald-300" />Аюулгүй байдал</div>
           <ul className="list-disc space-y-1 pl-5">
