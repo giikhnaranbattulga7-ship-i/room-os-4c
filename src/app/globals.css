@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+:root { color-scheme: dark; }
+html, body { background: #05070d; color: #e6e9f2; }
+body { -webkit-font-smoothing: antialiased; }
+.glass { background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(16px); }
+.grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0); background-size: 28px 28px; }
+.glow-g { box-shadow: 0 0 0 1px rgba(52,211,153,.35), 0 0 24px -4px rgba(52,211,153,.45); }
+.glow-a { box-shadow: 0 0 0 1px rgba(251,191,36,.4), 0 0 24px -4px rgba(251,191,36,.45); }
+.glow-r { box-shadow: 0 0 0 1px rgba(248,113,113,.45), 0 0 24px -4px rgba(248,113,113,.5); }
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px } .scroll-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 9px }
+@keyframes pulse-ring { 0% { transform: scale(.8); opacity: .8 } 100% { transform: scale(2.2); opacity: 0 } }
+.live-dot { position: relative } .live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: pulse-ring 1.6s ease-out infinite }
+@keyframes scan { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
+.scanline { animation: scan 1.4s linear infinite }
